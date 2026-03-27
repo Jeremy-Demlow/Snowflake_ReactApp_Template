@@ -1,0 +1,24 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_started
+
+  backend:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./python/.env
+    environment:
+      - SNOWFLAKE_DATABASE=REACT_APP_DB
+      - SNOWFLAKE_SCHEMA=PUBLIC
+      - SNOWFLAKE_WAREHOUSE=REACT_APP_WH
+      - SNOWFLAKE_ROLE=REACT_APP_VIEWER

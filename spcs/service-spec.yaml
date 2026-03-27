@@ -1,0 +1,43 @@
+spec:
+  containers:
+  - name: frontend
+    image: /REACT_APP_DB/PUBLIC/REACT_APP_REPO/react-app-frontend:latest
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 250m
+      limits:
+        memory: 512Mi
+        cpu: 500m
+    readinessProbe:
+      port: 8080
+      path: /nginx-health
+
+  - name: backend
+    image: /REACT_APP_DB/PUBLIC/REACT_APP_REPO/react-app-backend:latest
+    env:
+      SNOWFLAKE_DATABASE: REACT_APP_DB
+      SNOWFLAKE_SCHEMA: PUBLIC
+      SNOWFLAKE_WAREHOUSE: REACT_APP_WH
+      SNOWFLAKE_ACCOUNT: <YOUR_ORG>-<YOUR_ACCOUNT>
+    resources:
+      requests:
+        memory: 512Mi
+        cpu: 500m
+      limits:
+        memory: 1Gi
+        cpu: 1000m
+    readinessProbe:
+      port: 8000
+      path: /health
+
+  endpoints:
+  - name: react-app
+    port: 8080
+    public: true
+    protocol: HTTP
+
+serviceRoles:
+- name: app_user
+  endpoints:
+  - react-app
