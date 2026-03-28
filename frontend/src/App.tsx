@@ -1,109 +1,90 @@
-import { useEffect, useState } from 'react'
-import { fetchData, fetchHealth, type SampleRecord, type HealthResponse } from './api'
+import { Routes, Route, NavLink, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import Dashboard from './pages/Dashboard'
+import Jobs from './pages/Jobs'
+import Projects from './pages/Projects'
+import Inventory from './pages/Inventory'
+import Technicians from './pages/Technicians'
+import Schedule from './pages/Schedule'
+import AIChat from './pages/AIChat'
+
+const NAV_ITEMS = [
+  { path: '/', label: 'Dashboard', icon: '□' },
+  { path: '/jobs', label: 'Jobs', icon: '⚡' },
+  { path: '/projects', label: 'Projects', icon: '📋' },
+  { path: '/inventory', label: 'Inventory', icon: '📦' },
+  { path: '/schedule', label: 'Schedule', icon: '📅' },
+  { path: '/technicians', label: 'Technicians', icon: '👷' },
+  { path: '/ai-chat', label: 'AI Chat', icon: '🤖' },
+]
 
 function App() {
-  const [data, setData] = useState<SampleRecord[]>([])
-  const [health, setHealth] = useState<HealthResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const [healthRes, dataRes] = await Promise.all([
-          fetchHealth(),
-          fetchData(),
-        ])
-        setHealth(healthRes)
-        setData(dataRes)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data')
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-500 text-lg">Loading...</p>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md">
-          <h2 className="text-red-800 font-semibold mb-2">Error</h2>
-          <p className="text-red-600">{error}</p>
-        </div>
-      </div>
-    )
-  }
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const location = useLocation()
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-gray-900">
-            Snowflake React App Template
-          </h1>
-          {health && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className={`inline-block w-2 h-2 rounded-full ${health.snowflake_connected ? 'bg-green-500' : 'bg-red-500'}`} />
-              <span className="text-gray-500">
-                {health.environment} | Snowflake {health.snowflake_connected ? 'connected' : 'disconnected'}
-              </span>
-            </div>
-          )}
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside className={`${sidebarOpen ? 'w-56' : 'w-16'} bg-gray-900 text-white flex flex-col transition-all duration-200`}>
+        <div className="p-4 border-b border-gray-700 flex items-center justify-between">
+          {sidebarOpen && <h1 className="text-lg font-bold">Atlas</h1>}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="text-gray-400 hover:text-white text-sm"
+          >
+            {sidebarOpen ? '◀' : '▶'}
+          </button>
         </div>
-      </header>
+        <nav className="flex-1 py-4">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === '/'}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                  isActive
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                }`
+              }
+            >
+              <span className="text-base">{item.icon}</span>
+              {sidebarOpen && <span>{item.label}</span>}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="p-4 border-t border-gray-700 text-xs text-gray-500">
+          {sidebarOpen && <span>Powered by Snowflake Cortex</span>}
+        </div>
+      </aside>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-medium text-gray-900">Sample Data</h2>
-            <p className="text-sm text-gray-500 mt-1">
-              Queried from REACT_APP_DB.PUBLIC.SAMPLE_DATA ({data.length} rows)
-            </p>
+      {/* Main content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-800">
+            {NAV_ITEMS.find(n => n.path === location.pathname)?.label || 'Atlas Field Service'}
+          </h2>
+          <div className="flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-green-500" />
+            <span className="text-sm text-gray-500">Connected</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-50 text-left text-sm font-medium text-gray-500">
-                  <th className="px-6 py-3">ID</th>
-                  <th className="px-6 py-3">Name</th>
-                  <th className="px-6 py-3">Category</th>
-                  <th className="px-6 py-3 text-right">Value</th>
-                  <th className="px-6 py-3">Created</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {data.map((row) => (
-                  <tr key={row.ID} className="hover:bg-gray-50">
-                    <td className="px-6 py-3 text-sm text-gray-500">{row.ID}</td>
-                    <td className="px-6 py-3 text-sm font-medium text-gray-900">{row.NAME}</td>
-                    <td className="px-6 py-3 text-sm text-gray-500">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                        {row.CATEGORY}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3 text-sm text-gray-900 text-right">
-                      ${row.VALUE.toFixed(2)}
-                    </td>
-                    <td className="px-6 py-3 text-sm text-gray-500">
-                      {new Date(row.CREATED_AT).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </main>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 overflow-y-auto p-6">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/jobs" element={<Jobs />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/inventory" element={<Inventory />} />
+            <Route path="/schedule" element={<Schedule />} />
+            <Route path="/technicians" element={<Technicians />} />
+            <Route path="/ai-chat" element={<AIChat />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   )
 }
